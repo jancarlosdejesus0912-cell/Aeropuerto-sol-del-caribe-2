@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Check-in | Aeropuerto Sol del Caribe</title>
+    <!-- Fuentes de Google: Montserrat para títulos, Roboto para texto -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <!-- Iconos FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- VARIABLES Y RESET --- */
+        :root {
+            --color-primary: #1f3f75; /* Azul Oscuro */
+            --color-secondary: #5bb6e5; /* Azul Claro */
+            --color-accent: #ffb703; /* Amarillo sutil para alertas */
+            --color-bg: #f0f4f8;
+            --color-text: #333;
+            --color-white: #ffffff;
+            --shadow: 0 10px 30px rgba(31, 63, 117, 0.15);
+            --radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--color-bg);
+            background-image: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+            color: var(--color-text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- HEADER --- */
+        header {
+            background: linear-gradient(to right, var(--color-primary), #2a5298);
+            color: var(--color-white);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            font-size: 2rem;
+            color: var(--color-secondary);
+        }
+
+        .logo-text h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .logo-text span {
+            font-size: 0.8rem;
+            opacity: 0.8;
+            font-weight: 300;
+        }
+
+        .header-status {
+            display: none; /* Visible en tablet/desktop */
+            font-size: 0.9rem;
+            background: rgba(255,255,255,0.1);
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+
+        @media (min-width: 768px) {
+            .header-status { display: block; }
+            .logo-text h1 { font-size: 1.5rem; }
+        }
+
+        /* --- MAIN CONTAINER --- */
+        main {
+            flex: 1;
+            padding: 2rem 5%;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        /* --- SECCIÓN DEL FORMULARIO --- */
+        .checkin-card {
+            background: var(--color-white);
+            width: 100%;
+            max-width: 500px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            animation: slideInUp 0.6s ease-out;
+        }
+
+        .card-header {
+            padding: 2rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .card-header h2 {
+            font-family: 'Montserrat', sans-serif;
+            color: var(--color-primary);
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #eee;
+            border-radius: 3px;
+            margin-top: 1rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--color-secondary);
+            width: 50%; /* Estado inicial */
+            transition: width 0.5s ease;
+        }
+
+        .card-body {
+            padding: 2rem;
+        }
+
+        /* Form Groups */
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--color-secondary);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px 12px 45px;
+            border: 2px solid #e1e5ea;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: 'Roboto', sans-serif;
+            transition: var(--transition);
+            background-color: #f9fbfd;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--color-secondary);
+            background-color: var(--color-white);
+            box-shadow: 0 0 0 3px rgba(91, 182, 229, 0.1);
+        }
+
+        .form-control:read-only {
+            background-color: #eee;
+            color: #777;
+            cursor: not-allowed;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        /* Botón */
+        .btn-submit {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--color-primary), #2980b9);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(31, 63, 117, 0.3);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        /* --- SECCIÓN INFO (Visible Desktop) --- */
+        .info-panel {
+            flex: 1;
+            max-width: 400px;
+            background: linear-gradient(135deg, var(--color-secondary), var(--color-primary));
+            border-radius: var(--radius);
+            padding: 2rem;
+            color: white;
+            box-shadow: var(--shadow);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            animation: fadeIn 1s ease;
+        }
+
+        @media (min-width: 900px) {
+            .info-panel { display: flex; }
+        }
+
+        .info-panel h3 {
+            font-family: 'Montserrat', sans-serif;
+            margin-bottom: 1rem;
+            font-size: 1.8rem;
+        }
+
+        .info-list li {
+            list-style: none;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* --- BOARDING PASS (Oculto inicialmente) --- */
+        #boardingPassContainer {
+            display: none; /* JS lo mostrará */
+            width: 100%;
+            max-width: 700px;
+            animation: flipIn 0.8s ease;
+        }
+
+        .boarding-pass {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .pass-header {
+            background: var(--color-primary);
+            padding: 1.5rem;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px dashed rgba(255,255,255,0.3);
+        }
+
+        .pass-body {
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); /* 2 columnas desktop */
+            gap: 2rem;
+        }
+
+        .pass-item label {
+            display: block;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            color: #888;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .pass-item span {
+            display: block;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+
+        .pass-item.highlight span {
+            color: var(--color-secondary);
+            font-size: 1.5rem;
+        }
+
+        .pass-footer {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #eee;
+        }
+
+        .barcode {
+            height: 40px;
+            background-image: repeating-linear-gradient(
+                90deg,
+                #000,
+                #000 2px,
+                transparent 2px,
+                transparent 4px
+            );
+            width: 150px;
+            opacity: 0.8;
+        }
+
+        .qr-placeholder {
+            width: 80px;
+            height: 80px;
+            background: #eee;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--color-primary);
+            border-radius: 8px;
+        }
+
+        /* --- MENSAJES DE ESTADO --- */
+        .status-message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            transform: translateX(150%);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-success { background-color: #2ecc71; }
+        .status-error { background-color: #e74c3c; }
+        .status-show { transform: translateX(0); }
+
+        /* Loader */
+        .loader {
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top: 3px solid white;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+
+        /* --- ANIMACIONES --- */
+        @keyframes slideInUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes flipIn {
+            from { transform: perspective(1000px) rotateX(-90deg); opacity: 0; }
+            to { transform: perspective(1000px) rotateX(0); opacity: 1; }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 600px) {
+            .pass-body { grid-template-columns: 1fr; gap: 1rem; }
+            .form-row { flex-direction: column; gap: 0; }
+            .logo-text h1 { display: none; } /* En móvil muy pequeño solo icono */
+            .logo-text h1.mobile-visible { display: block; font-size: 1rem;}
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NOTIFICACIONES -->
+    <div id="toast" class="status-message">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMsg">Mensaje</span>
+    </div>
+
+    <!-- HEADER -->
+    <header>
+        <div class="logo-container">
+            <i class="fas fa-plane-departure logo-icon"></i>
+            <div class="logo-text">
+                <h1 class="mobile-visible">Aeropuerto Sol del Caribe</h1>
+                <span>Terminal Internacional</span>
+            </div>
+        </div>
+        <div class="header-status">
+            <i class="fas fa-clock"></i> <span id="clock">12:00</span> | Temp: 28°C
+        </div>
+    </header>
+
+    <main>
+        <!-- SECCIÓN FORMULARIO (CHECK-IN) -->
+        <section class="checkin-card" id="formSection">
+            <div class="card-header">
+                <h2>Web Check-in</h2>
+                <p style="color:#777; font-size:0.9rem;">Complete sus datos para obtener su pase de abordar.</p>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar"></div>
+                </div>
+            </div>
+            
+            <div class="card-body">
+                <form id="checkinForm">
+                    <!-- Nombre -->
+                    <div class="form-group">
+                        <label for="passengerName">Nombre del Pasajero</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="passengerName" class="form-control" placeholder="Ej. Juan Pérez" required>
+                        </div>
+                    </div>
+
+                    <!-- Fila doble -->
+                    <div class="form-row">
+                        <!-- Origen (Fijo) -->
+                        <div class="form-group">
+                            <label for="origin">Origen</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <input type="text" id="origin" class="form-control" value="Rep. Dominicana" readonly>
+                            </div>
+                        </div>
+
+                        <!-- Destino -->
+                        <div class="form-group">
+                            <label for="destination">Destino</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-plane-arrival"></i>
+                                <select id="destination" class="form-control" required>
+                                    <option value="" disabled selected>Seleccione...</option>
+                                    <option value="Reino Unido">Reino Unido (LHR)</option>
+                                    <option value="Estados Unidos">Estados Unidos (MIA)</option>
+                                    <option value="Canadá">Canadá (YYZ)</option>
+                                    <option value="México">México (MEX)</option>
+                                    <option value="Colombia">Colombia (BOG)</option>
+                                    <option value="Puerto Rico">Puerto Rico (SJU)</option>
+                                    <option value="España">España (MAD)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fila doble -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="flightNumber">Número de Vuelo</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-ticket-alt"></i>
+                                <input type="text" id="flightNumber" class="form-control" placeholder="Ej. SC402" pattern="[A-Za-z0-9]+" title="Solo letras y números" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="seat">Asiento</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-chair"></i>
+                                <select id="seat" class="form-control" required>
+                                    <option value="" disabled selected>Elegir...</option>
+                                    <option value="12A (Ventana)">12A (Ventana)</option>
+                                    <option value="12B (Pasillo)">12B (Pasillo)</option>
+                                    <option value="14A (Ventana)">14A (Ventana)</option>
+                                    <option value="15C (Pasillo)">15C (Pasillo)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fecha -->
+                    <div class="form-group">
+                        <label for="flightDate">Fecha de Vuelo</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-calendar-alt"></i>
+                            <input type="date" id="flightDate" class="form-control" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit" id="submitBtn">
+                        <span class="btn-text">Confirmar Check-in</span>
+                        <div class="loader" id="btnLoader"></div>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- SECCIÓN PASE DE ABORDAR (Oculta al inicio) -->
+        <section id="boardingPassContainer">
+            <div class="boarding-pass">
+                <div class="pass-header">
+                    <div>
+                        <h3 style="margin-bottom:5px;">Tarjeta de Embarque</h3>
+                        <small>Aeropuerto Sol del Caribe</small>
+                    </div>
+                    <i class="fas fa-plane fa-2x" style="opacity:0.5;"></i>
+                </div>
+                
+                <div class="pass-body">
+                    <div class="pass-item highlight">
+                        <label>Pasajero</label>
+                        <span id="passName">--</span>
+                    </div>
+                    <div class="pass-item">
+                        <label>Vuelo</label>
+                        <span id="passFlight">--</span>
+                    </div>
+                    <div class="pass-item">
+                        <label>Origen</label>
+                        <span id="passOrigin">SDQ (Rep. Dom)</span>
+                    </div>
+                    <div class="pass-item highlight">
+                        <label>Destino</label>
+                        <span id="passDest">--</span>
+                    </div>
+                    <div class="pass-item">
+                        <label>Fecha</label>
+                        <span id="passDate">--</span>
+                    </div>
+                    <div class="pass-item highlight">
+                        <label>Asiento</label>
+                        <span id="passSeat">--</span>
+                    </div>
+                    <div class="pass-item">
+                        <label>Puerta</label>
+                        <span>B12</span>
+                    </div>
+                    <div class="pass-item">
+                        <label>Hora Embarque</label>
+                        <span id="passTime">--:--</span>
+                    </div>
+                </div>
+
+                <div class="pass-footer">
+                    <div class="barcode"></div>
+                    <div class="qr-placeholder">
+                        <i class="fas fa-qrcode"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px;">
+                <button onclick="resetApp()" class="btn-submit" style="width: auto; margin: 0 auto; background: #fff; color: var(--color-primary); border: 2px solid var(--color-primary);">
+                    <i class="fas fa-undo"></i> Realizar otro Check-in
+                </button>
+            </div>
+        </section>
+
+        <!-- PANEL LATERAL DE INFO -->
+        <aside class="info-panel" id="infoPanel">
+            <h3>Bienvenido</h3>
+            <p style="margin-bottom: 20px; opacity: 0.9; line-height: 1.6;">
+                Experimente la forma más rápida y segura de viajar. Nuestro sistema digital le ahorra tiempo en el aeropuerto.
+            </p>
+            <ul class="info-list">
+                <li><i class="fas fa-passport"></i> <span>Documentación al día</span></li>
+                <li><i class="fas fa-suitcase-rolling"></i> <span>Entrega rápida de equipaje</span></li>
+                <li><i class="fas fa-wifi"></i> <span>Wi-Fi gratis en terminal</span></li>
+            </ul>
+            <div style="margin-top: auto; text-align: center; opacity: 0.7;">
+                <i class="fas fa-plane-departure" style="font-size: 4rem;"></i>
+            </div>
+        </aside>
+
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Aeropuerto Sol del Caribe. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+        // --- RELOJ ---
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            document.getElementById('clock').innerText = `${hours}:${minutes}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // --- VALIDACIÓN DE FECHA ---
+        // Establecer fecha mínima como "hoy"
+        const dateInput = document.getElementById('flightDate');
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.setAttribute('min', today);
+
+        // --- LÓGICA DEL FORMULARIO ---
+        const form = document.getElementById('checkinForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = document.querySelector('.btn-text');
+        const btnLoader = document.getElementById('btnLoader');
+        const progressBar = document.getElementById('progressBar');
+        
+        // Elementos de UI para transiciones
+        const formSection = document.getElementById('formSection');
+        const boardingPassContainer = document.getElementById('boardingPassContainer');
+        const infoPanel = document.getElementById('infoPanel');
+
+        // Función para mostrar notificaciones (Toast)
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const msgSpan = document.getElementById('toastMsg');
+            const icon = toast.querySelector('i');
+
+            msgSpan.innerText = message;
+            toast.className = `status-message status-${type} status-show`;
+            
+            if (type === 'success') {
+                icon.className = 'fas fa-check-circle';
+            } else {
+                icon.className = 'fas fa-exclamation-circle';
+            }
+
+            setTimeout(() => {
+                toast.classList.remove('status-show');
+            }, 3000);
+        }
+
+        // Manejo del envío
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // 1. UI Loading State
+            submitBtn.disabled = true;
+            btnText.innerText = 'Procesando...';
+            btnLoader.style.display = 'block';
+            
+            // Simular retardo de red (1.5 segundos)
+            setTimeout(() => {
+                generateBoardingPass();
+            }, 1500);
+        });
+
+        function generateBoardingPass() {
+            // Recoger datos
+            const name = document.getElementById('passengerName').value;
+            const flight = document.getElementById('flightNumber').value.toUpperCase();
+            const dest = document.getElementById('destination').value;
+            const date = document.getElementById('flightDate').value;
+            const seat = document.getElementById('seat').value.split(' ')[0]; // Solo tomar el número, ej "12A"
+
+            // Rellenar Boarding Pass
+            document.getElementById('passName').innerText = name;
+            document.getElementById('passFlight').innerText = flight;
+            document.getElementById('passDest').innerText = dest;
+            document.getElementById('passDate').innerText = date;
+            document.getElementById('passSeat').innerText = seat;
+            
+            // Generar hora de embarque aleatoria (1 hora antes)
+            const randomHour = String(Math.floor(Math.random() * 23)).padStart(2, '0');
+            const randomMin = String(Math.floor(Math.random() * 59)).padStart(2, '0');
+            document.getElementById('passTime').innerText = `${randomHour}:${randomMin}`;
+
+            // Animación de transición
+            showToast('¡Check-in realizado con éxito!', 'success');
+            progressBar.style.width = '100%'; // Barra al 100%
+
+            // Ocultar form y mostrar pass
+            formSection.style.display = 'none';
+            infoPanel.style.display = 'none'; // Ocultar panel lateral para centrar el boleto
+            
+            boardingPassContainer.style.display = 'block';
+            
+            // Restaurar botón (por si acaso)
+            submitBtn.disabled = false;
+            btnText.innerText = 'Confirmar Check-in';
+            btnLoader.style.display = 'none';
+        }
+
+        // Función para reiniciar la demo
+        function resetApp() {
+            form.reset();
+            formSection.style.display = 'block';
+            
+            // Restaurar visibilidad del panel en desktop
+            if(window.innerWidth >= 900) {
+                infoPanel.style.display = 'flex';
+            }
+            
+            boardingPassContainer.style.display = 'none';
+            progressBar.style.width = '50%';
+        }
+    </script>
+</body>
+</html>
